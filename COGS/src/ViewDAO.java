@@ -3,7 +3,6 @@ import java.util.*;
 
 public class ViewDAO {
 
-    // Runs SELECT and returns each row as a column-name
     private List<Map<String, Object>> query(String sql, Object... params) throws SQLException {
         List<Map<String, Object>> rows = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -18,7 +17,7 @@ public class ViewDAO {
                     for (int c = 1; c <= meta.getColumnCount(); c++) {
                         Object v = rs.getObject(c);
                         if (v instanceof java.util.Date || v instanceof java.time.temporal.TemporalAccessor) {
-                            v = v.toString(); // dates become "2025-02-02"
+                            v = v.toString();
                         }
                         row.put(meta.getColumnLabel(c), v);
                     }
@@ -29,14 +28,12 @@ public class ViewDAO {
         return rows;
     }
 
-    // username checker
     public Map<String, Object> login(String username) throws SQLException {
         List<Map<String, Object>> rows = query(
             "SELECT steam_id, username FROM user_record WHERE username = ?", username);
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    //list library
     public List<Map<String, Object>> library(int steamId) throws SQLException {
         return query(
             "SELECT gr.game_id, gr.game_name, gr.genre, ul.date_added, ul.lib_status " +
@@ -44,7 +41,6 @@ public class ViewDAO {
             "WHERE ul.steam_id = ? ORDER BY gr.game_name ASC", steamId);
     }
 
-    //list transactions
     public List<Map<String, Object>> transactions(int steamId) throws SQLException {
         return query(
             "SELECT tr.receipt_no, gr.game_name, tr.purchase_date, tr.payment_method, " +
@@ -53,7 +49,6 @@ public class ViewDAO {
             "WHERE tr.steam_id = ? ORDER BY tr.purchase_date ASC", steamId);
     }
 
-    //list top games
     public List<Map<String, Object>> topGames() throws SQLException {
         return query(
             "SELECT gr.game_name, d.developer_name, COUNT(tr.receipt_no) AS total_sales, " +
