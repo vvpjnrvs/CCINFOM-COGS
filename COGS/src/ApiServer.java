@@ -26,7 +26,6 @@ public class ApiServer {
         System.out.println("COGS running at http://localhost:3000");
     }
 
-    // helpers
     private static void serveHtml(HttpExchange ex) throws IOException {
         if (!ex.getRequestURI().getPath().equals("/")) { send(ex, 404, "text/plain", "Not found"); return; }
         Path file = Path.of("ui", "index.html");   // relative to the project folder
@@ -65,7 +64,7 @@ public class ApiServer {
         ex.close();
     }
 
-    // jsonion
+
     private static String toJson(Object o) {
         if (o == null) return "null";
         if (o instanceof Number || o instanceof Boolean) return o.toString();
