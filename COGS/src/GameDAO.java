@@ -6,9 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameDAO {
-    /**
-     *game functions
-     */
+
     public int insertGame(String game_name, String genre, String status, Date release_date, int developer_id) throws SQLException {
         String sql = "INSERT INTO Game_Record (game_name, genre, status, release_date, developer_id) VALUES " +
                 "(?,?,?,CURDATE(),?);";
@@ -46,9 +44,6 @@ public class GameDAO {
         }
     }
 
-    /**
-     * GAME LIBRARY REPORT
-     */
     public List<Object[]> gameLibReport(Date release_date_start, Date release_date_end) throws SQLException{
         String sql = "SELECT gr.game_id, gr.game_name, d.developer_name, gr.genre, gr.status, gr.release_date FROM\n" +
                 "game_record gr JOIN developer_record d ON\n" +
