@@ -34,9 +34,6 @@ public class DevDAO {
         }
     }
 
-    /**
-     * GAME DEVELOPER REPORT
-     */
     public List<Object[]> devReport(String devName) throws SQLException {
         String sql = "SELECT developer_id, developer_name, game_name, published_count\n" +
                 "FROM(\n" +
