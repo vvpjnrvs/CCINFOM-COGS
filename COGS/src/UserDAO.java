@@ -3,10 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UserDAO {
-    /**
-     * functions
-     *user_record
-     */
+    
     public int insertUser(String username) throws SQLException {
         String sql = "INSERT INTO user_record (username) VALUES (?)";
 
@@ -39,11 +36,6 @@ public class UserDAO {
         }
     }
 
-    /**
-     * functions
-     * user_library
-     */
-
     public int addLibrary(int steam_id, int game_id, String lib_status, Date date_added)  throws SQLException{
         String sql = "INSERT INTO User_Library (steam_id, game_id, lib_status, date_added) VALUES (?,?,?, CURDATE())";
 
@@ -68,10 +60,6 @@ public class UserDAO {
         }
     }
 
-    /**
-     * functions
-     *user_favorites
-     */
     public int addFavorites(int steam_id, int game_id, Date date_added) throws SQLException{
         String sql = "INSERT INTO user_favorites (steam_id, game_id, date_added) VALUES (?,?,CURDATE())";
         try (Connection conn = DBConnection.getConnection();)
@@ -104,11 +92,6 @@ public class UserDAO {
             return ps.executeUpdate();
             }
     }
-
-    /**
-     * functions
-     * user_wishlist
-     */
 
     public int addWishlist(int steam_id, int game_id, int priority, Date date_added) throws SQLException{
         String sql = "INSERT INTO User_Wishlist (steam_id, game_id, priority, date_added) VALUES (?,?,?, CURDATE())";
@@ -144,9 +127,6 @@ public class UserDAO {
             }
     }
 
-    /**
-     * CUSTOMER OWNERSHIP REPORT
-     */
         public List<Object[]> coReport(Date release_date_start, Date release_date_end, String username) throws SQLException{
         String sql = "SELECT ur.steam_id, ur.username, ul.lib_status, gr.game_name, tr.purchase_date FROM\n" +
                 "user_record ur JOIN user_library ul ON\n" +
