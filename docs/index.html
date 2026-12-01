@@ -55,7 +55,6 @@
   .menu { display: flex; flex-direction: column; gap: 18px; width: min(420px, 100%); margin: 40px auto 0; }
   .menu .btn { padding: 26px; font-size: 24px; }
 
-
   .page-head { display: flex; align-items: center; gap: 24px; }
   .page-head h2 { margin: 0; font-size: 32px; }
   .page-head hr { flex: 1; border: 0; border-top: 1px solid #fff; }
@@ -71,6 +70,7 @@
   th, td { text-align: left; padding: 10px 20px; border-bottom: 1px solid rgba(232,162,236,.25); }
   th { font-family: 'Silkscreen'; font-size: 14px; color: var(--pink); }
   .empty { color: var(--pink); padding: 24px 0; }
+  .demo { position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: var(--magenta); color: #fff; text-align: center; padding: 4px; font-family: 'Silkscreen'; font-size: 13px; }
 
 </style>
 </head>
@@ -100,7 +100,6 @@
     <button class="btn" id="signOutBtn">Sign out</button>
   </div>
 </section>
-
 
 <section id="library" class="screen">
   <div class="page-head"><h2>Library</h2><hr></div>
@@ -149,7 +148,29 @@
   let currentUser = null;   // { steam_id, username }
   let libraryRows = [], transactionRows = [], topRows = [];
 
+
+  const DEMO = location.hostname.endsWith('github.io');
+  const demoData = {
+    '/api/library': [
+      { game_id: 1, game_name: 'Hollow Knight', genre: 'Metroidvania', date_added: '2023-03-14', lib_status: 'Available' },
+      { game_id: 2, game_name: 'Celeste', genre: 'Platformer', date_added: '2025-02-02', lib_status: 'Available' },
+      { game_id: 3, game_name: 'Stardew Valley', genre: 'Simulation', date_added: '2024-12-25', lib_status: 'Available' },
+    ],
+    '/api/transactions': [
+      { receipt_no: 1001, game_name: 'Hollow Knight', purchase_date: '2023-03-14', payment_method: 'card', game_price: 350, transaction_status: 'Completed' },
+      { receipt_no: 1002, game_name: 'Celeste', purchase_date: '2025-02-02', payment_method: 'e-wallet', game_price: 200, transaction_status: 'Ongoing' },
+      { receipt_no: 1003, game_name: 'Stardew Valley', purchase_date: '2024-12-25', payment_method: 'e-wallet', game_price: 300, transaction_status: 'Cancelled' },
+    ],
+    '/api/topgames': [
+      { game_name: 'Stardew Valley', developer_name: 'ConcernedApe', total_sales: 456, total_earnings: 136800 },
+      { game_name: 'Hollow Knight', developer_name: 'Team Cherry', total_sales: 123, total_earnings: 43050 },
+      { game_name: 'Celeste', developer_name: 'Maddy Makes Games', total_sales: 100, total_earnings: 20000 },
+    ],
+  };
+  if (DEMO) document.body.insertAdjacentHTML('afterbegin', '<div class="demo">DEMO MODE: sample data, no database connected</div>');
+
   async function getJson(path) {
+    if (DEMO) return demoData[path.split('?')[0]];
     const res = await fetch(API + path);
     if (!res.ok) throw new Error((await res.json()).error || 'Request failed');
     return res.json();
@@ -161,7 +182,6 @@
       document.getElementById(targetId).innerHTML = '<div class="empty">Could not load data: ' + esc(e.message) + '</div>';
     });
   }
-
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -239,10 +259,21 @@
     const name = document.getElementById('userId').value.trim();
     const err = document.getElementById('loginError');
     if (!name) { err.textContent = 'Enter your username.'; return; }
+    if (DEMO) {
+      currentUser = { steam_id: 1, username: name };
+      err.textContent = '';
+      document.getElementById('welcomeText').textContent = 'Welcome ' + name + ',';
+      showScreen('menu');
+      return;
+    }
     try {
       const res = await fetch(API + '/api/login?username=' + encodeURIComponent(name));
       if (res.status === 404) { err.textContent = 'No account with that username.'; return; }
-      if (!res.ok) throw new Error('Server error');
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        err.textContent = 'Server error: ' + (body.error || res.status);
+        return;
+      }
       currentUser = await res.json();
       err.textContent = '';
       document.getElementById('welcomeText').textContent = 'Welcome ' + currentUser.username + ',';
