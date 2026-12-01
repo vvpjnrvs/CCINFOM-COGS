@@ -8,7 +8,7 @@ public class JavaDBC {
         GameDAO gameDAO = new GameDAO();
         TransactionDAO tDAO = new TransactionDAO();
         SwingUtilities.invokeLater(() -> new MyFrame(devDAO));
-        //Developer creation
+
         String devName = ConsoleInput.adminChar("Enter Developer Name: ");
         try{
             int devRows = devDAO.insertDev(devName);
